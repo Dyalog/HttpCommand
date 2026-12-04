@@ -256,8 +256,18 @@ The messages in this section are returned when Conga returns a non-zero return c
 
 |--|--|
 |Message|`TRANSLATION ERROR occurred during response payload conversion (Data was not converted)`|
-|Description|This will occur if the response payload contains an invalid UTF-8 sequence or if you are using a Classic interpreter and the response payload contains characters not found in `⎕AVU`. `Data` will contain the response payload as an unconverted vector of single-byte integers.|
-|Resolution|If you're using a Classic interpreter, consider using a Unicode interpreter.  Otherwise try to identify the offending characters/sequences and take appropriate action to remove or amend them.|
+|Description|This will occur if the response payload contains an invalid UTF-8 sequence or if you are using a Classic interpreter and the response payload contains characters not found in `⎕AVU`. `rc` is set to the error number, usually 92. `Data` will contain the unconverted response payload. If the response was compressed, `Data` is the decompressed payload as a vector of single-byte integers. If it was not compressed, `Data` is the raw payload as a character vector.|
+|Resolution|If you're using a Classic interpreter, consider using a Unicode interpreter. See [Using `HttpCommand` with a Classic Interpreter](./userguide.md#using-httpcommand-with-a-classic-interpreter) for more information.  Otherwise try to identify the offending characters/sequences and take appropriate action to remove or amend them.|
+
+|--|--|
+|Message|`TRANSLATION ERROR occurred when attempting to decompress response payload`|
+|Description|This will occur if you use `OutFile` and the response payload is compressed (the `Content-Encoding` header is `gzip` or `deflate`), but decompressing it into the file fails. On a Classic interpreter this can happen when the decompressed payload contains characters not found in `⎕AVU`. The message text begins with the description of the error that occurred, so it may differ from `TRANSLATION ERROR`. `rc` remains `0` and `HttpStatus` is not affected, so you must check `msg` to detect this. The file contains the payload as it was received, still compressed.|
+|Resolution|If you're using a Classic interpreter, consider using a Unicode interpreter. See [Using `HttpCommand` with a Classic Interpreter](./userguide.md#using-httpcommand-with-a-classic-interpreter) for more information. To write the payload to the file exactly as the server sent it, suppress the compression request with `'Accept-Encoding' h.SetHeader ''`.|
+
+|--|--|
+|Message|`Unhandled content-encoding: , could not decode response payload`|
+|Description|The response has a `Content-Encoding` header whose value is neither `gzip` nor `deflate`, so `HttpCommand` cannot decompress the payload. `rc` remains `0` and `HttpStatus` is not affected, so you must check `msg` to detect this. The payload is returned in `Data`, or written to the file if you use `OutFile`, exactly as it was received.|
+|Resolution|`HttpCommand` only sends `Accept-Encoding: gzip, deflate` by default, so this is usually a server-side problem. If you set the `Accept-Encoding` header yourself, make sure it only requests `gzip` or `deflate`. Otherwise, decompress the payload yourself, using the `Content-Encoding` response header to determine the compression scheme.|
 
 |--|--|
 |Message|`Could not translate XML payload`|

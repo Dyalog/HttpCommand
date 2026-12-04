@@ -56,3 +56,8 @@ The default `Timeout` setting (10 seconds) is adequate for most requests. There 
 
 ## Compressing Response Payload ##
 `HttpCommand` can accept and process response payloads that are compressed using either the gzip or deflate compression schemes. To accomplish this, you need to set the `accept-encoding` header to `'gzip, deflate'`.
+
+## Using `HttpCommand` with a Classic Interpreter
+`HttpCommand` works with Classic interpreters, but Classic can only represent the 256 characters in `⎕AV`. HTTP payloads are usually UTF-8 and often contain characters that aren't in `⎕AVU`, such as ©, curly quotes or accented letters. When `HttpCommand` tries to convert such a payload to characters, the conversion fails. When the payload is returned in `Data`, `rc` is set to the error number, usually 92. `msg` reports `TRANSLATION ERROR occurred during response payload conversion (Data was not converted)`, and `Data` holds the unconverted payload. If the response was compressed, that payload is the decompressed bytes as integers. If it wasn't, it's the raw bytes as characters. Payloads made up entirely of ASCII characters aren't affected.
+
+Pay particular attention when you use `OutFile` with the default `Accept-Encoding: gzip, deflate` header. If the server compresses the response, decompressing it into the file can fail in the same way. In that case `rc` is still 0 and `HttpStatus` is 200, but `msg` reports the error and the file contains the compressed payload. Always check `msg` as well as `rc`. To write the payload to file exactly as the server sent it, suppress the header with `'Accept-Encoding' h.SetHeader ''`. If you can, use a Unicode interpreter instead, which avoids these issues entirely.

@@ -32,7 +32,8 @@ This documentation describes the latest version of `HttpCommand`, which may be m
 
 If `HttpCommand.Version` reports a version earlier than 4.0.14, `HttpCommand.Upgrade` will need to be run twice to upgrade to the latest version.
 
-`HttpCommand.Upgrade` does not work with Classic interpreters. See [`Upgrade`](./misc-methods.md#upgrade) for more information.
+!!! note
+    `HttpCommand.Upgrade` does not work with Classic interpreters. If you are using a Classic interpreter, you must upgrade manually by downloading `HttpCommand.dyalog` from the latest GitHub release and `⎕FIX`ing it. See the [manual upgrade steps](./misc-methods.md#upgrade) for details, and [Using `HttpCommand` with a Classic Interpreter](./userguide.md#using-httpcommand-with-a-classic-interpreter) for other things to be aware of on Classic.
 
 For example, `HttpCommand` version 3.4 may be found in Dyalog version 18.0.
 ```

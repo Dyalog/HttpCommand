@@ -10,7 +10,7 @@
  tn←(tmp,'/outfile-test')(⎕NCREATE ⎕OPT'Unique' 1)0 ⍝ unique file
  fname←(⎕NNUMS⍳tn)⊃↓⎕NNAMES ⍝ get its name
  ⎕NUNTIE tn
- h←#.HttpCommand.New'get' 'dyalog.com'
+ h←#.HttpCommand.New'get' (#._httpbin,'/get')
  resp←h.Run
  →Cleanup if notEmpty r←(0 200≢resp.(rc HttpStatus))/⍕resp
  data←resp.Data ⍝ note size of data

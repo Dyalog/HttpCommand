@@ -19,7 +19,7 @@ The `Content-Type` response header will indicate the type of data in the payload
 
 If the response payload is compressed using 'deflate' or 'gzip' encoding `HttpCommand` will uncompress the payload.
 
-If the `Content-Type` header indicates that the UTF-8 character set is used, `HttpCommand` will convert the payload to UTF-8. 
+If the `Content-Type` header indicates that the UTF-8 character set is used, `HttpCommand` will convert the payload to UTF-8. On a Classic interpreter, if the payload contains characters not in `⎕AVU`, `Data` may instead hold the unconverted payload. See [Using `HttpCommand` with a Classic Interpreter](./userguide.md#using-httpcommand-with-a-classic-interpreter).
 
 `HttpCommand` can translate certain content types into a format that may be more useful in the APL environment.  If the [`TranslateData`](./operational-settings.md#translatedata) is set to `1`, `HttpCommand` will attempt to convert the response payload for the following content types:
 

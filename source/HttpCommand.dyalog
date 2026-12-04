@@ -929,7 +929,7 @@
                                   data←256|compType Zipper 83 ⎕DR data ⍝ unzip
                                   data←⎕UCS data ⍝ try to translate
                               :Else
-                                  r.msg←'Unhandled content-encoding: ',compType,', could not decode response payload'
+                                  r.msg←'Unhandled content-encoding: ',encoding,', could not decode response payload'
                               :EndIf
                           :EndIf
                       :EndIf
@@ -968,7 +968,7 @@
                               r.msg←(⎕EM z),' occurred when attempting to decompress response payload'
                           :EndIf
                       :Else
-                          r.msg←'Unhandled content-encoding: ',compType,', could not decode response payload'
+                          r.msg←'Unhandled content-encoding: ',encoding,', could not decode response payload'
                       :EndIf
                   :EndIf
                   r.BytesWritten←⎕NSIZE tmpTn
@@ -1611,7 +1611,7 @@
       :EndIf
     ∇
 
-    ∇ r←{name}UrlEncode data;⎕IO;format;noname;xlate;hex
+    ∇ r←{name}UrlEncode data;⎕IO;format;noname;xlate;hex;thorn;num
       ⍝ data is one of:
       ⍝      - a simple character vector (no name supplied)
       ⍝      - an even number of name/data character vectors
@@ -1621,9 +1621,19 @@
      
       :Access Public Shared
       ⎕IO←0
+      num←{ ⍝ format numbers using the fewest digits (15-17) that round-trip exactly
+          ⎕CT←0
+          0∊⍴⍵:''
+          ⍺←15
+          ⎕PP←⍺
+          r←,⍕⍵
+          (⍺=17)∨(,⍵)≡,⍎r:r
+          (⍺+1)∇ ⍵
+      }
+      thorn←{2|⎕DR ⍵:{('-',⍵)[⍵⍳⍨'¯',⍵]}num ⍵ ⋄ ,⍕⍵} ⍝ ¯ → -
       format←{
-          1≥≡⍵:1 2⍴⍺(,⍕⍵)
-          ↑⍺∘{⍺(,⍕⍵)}¨⍵
+          1≥≡⍵:1 2⍴⍺(,thorn ⍵)
+          ↑⍺∘{⍺(,thorn ⍵)}¨⍵
       }
       :If 0=⎕NC'name' ⋄ name←'' ⋄ :EndIf
       noname←0
@@ -1646,7 +1656,7 @@
           0∊⍴i:⍵
           ∊({⊂∊hex['UTF-8'⎕UCS ⍵]}¨⍵[i])@i⊢⍵
       }
-      data←xlate∘⍕¨data
+      data←xlate∘thorn¨data
       r←noname↓¯1↓∊data,¨(⍴data)⍴'=&'
     ∇
 
