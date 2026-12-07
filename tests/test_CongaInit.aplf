@@ -33,7 +33,7 @@
  :EndTrap
 
 ⍝ Copy the Conga shared libraries into the temporary directory
- (names types)←0 1(⎕NINFO⍠1)dyalogDir,('lib/'/⍨~isWin),'conga*.',(1+isWin)⊃'so' 'dll'
+ (names types)←0 1(⎕NINFO⍠1)dyalogDir,('lib/'/⍨~isWin),'*conga*.',(1+isWin)⊃'so' 'dll'
  :For file :In names/⍨types=2
      :Trap 0
          (tmpDir,∊1↓1 ⎕NPARTS file)⎕NCOPY file
